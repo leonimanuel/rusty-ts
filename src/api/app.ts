@@ -1,6 +1,5 @@
 import express from 'express'
 import cors from 'cors'
-import videoRoutes from './routes/video-routes'
 import authRoutes from './routes/auth-routes'
 import companyRoutes from './routes/company-routes'
 import profileRoutes from './routes/profile-routes'
@@ -13,20 +12,20 @@ const allowedOrigins = process.env.CORS_ALLOWED_ORIGINS?.split(',') || []
 
 // CORS configuration
 const corsOptions = {
-  origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
-    // Allow requests with no origin (like mobile apps or curl requests)
-    if (!origin) return callback(null, true)
-    
-    if (allowedOrigins.indexOf(origin) !== -1 || process.env.NODE_ENV !== 'production') {
-      callback(null, true)
-    } else {
-      callback(new Error('Not allowed by CORS'))
-    }
-  },
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: true,
-  optionsSuccessStatus: 200
+	origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+		// Allow requests with no origin (like mobile apps or curl requests)
+		if (!origin) return callback(null, true)
+
+		if (allowedOrigins.indexOf(origin) !== -1 || process.env.NODE_ENV !== 'production') {
+			callback(null, true)
+		} else {
+			callback(new Error('Not allowed by CORS'))
+		}
+	},
+	methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+	allowedHeaders: ['Content-Type', 'Authorization'],
+	credentials: true,
+	optionsSuccessStatus: 200
 }
 
 // Apply CORS middleware
@@ -47,9 +46,9 @@ app.use('/api/companies', companyRoutes)
 app.use('/api/profiles', profileRoutes)
 
 // Error handling middleware
-app.use((err: Error, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error(err.stack)
-  res.status(500).json({ error: 'Something broke!' })
+app.use((err: Error, req: express.Request, res: express.Response, _next: express.NextFunction) => {
+	console.error(err.stack)
+	res.status(500).json({ error: 'Something broke!' })
 })
 
-export default app 
+export default app
