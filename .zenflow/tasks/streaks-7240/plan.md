@@ -20,7 +20,8 @@ If you are blocked and need user clarification, mark the current step with `[!]`
 
 ## Workflow Steps
 
-### [ ] Step: Technical Specification
+### [x] Step: Technical Specification
+<!-- chat-id: 913e1456-9d6e-48e2-8679-2c3c1365dd58 -->
 
 Assess the task's difficulty, as underestimating it leads to poor outcomes.
 - easy: Straightforward implementation, trivial bug fix or feature
@@ -54,16 +55,26 @@ Save to `{@artifacts_path}/plan.md`. If the feature is trivial and doesn't warra
 
 ---
 
-### [ ] Step: Implementation
+### [ ] Step: Database migration and types
 
-Implement the task according to the technical specification and general engineering best practices.
+Create Supabase migration and TypeScript model types for streaks feature.
+- Write `supabase/migrations/005_streaks.sql` with `lesson_completions` and `user_streaks` tables, RLS policies, updated_at triggers
+- Add `src/types/models/lesson-completion.ts` and `src/types/models/user-streak.ts`
+- Update `src/types/models/index.ts` to export new models
+- Update `src/types/database.types.ts` to include new tables
+- Verify: `pnpm run build` passes
 
-1. Break the task into steps where possible.
-2. Implement the required changes in the codebase
-3. If relevant, write unit tests alongside each change.
-4. Run relevant tests and linters in the end of each step.
-5. Perform basic manual verification if applicable.
-6. After completion, write a report to `{@artifacts_path}/report.md` describing:
-   - What was implemented
-   - How the solution was tested
-   - The biggest issues or challenges encountered
+---
+
+### [ ] Step: Streak controller and routes
+
+Implement streak business logic, controller, routes, and unit tests.
+- Add `complete:lesson` permission to all roles in `src/utils/permissions.ts`
+- Implement `src/api/controllers/streak-controller.ts` with:
+  - `completeLesson` — upsert completion record (idempotent per user+lesson+day), upsert `user_streaks` with streak recalculation logic
+  - `getMyStreak` — fetch current user's streak for a company
+  - `getLessonCompletions` — list completions for a lesson (admin)
+- Implement `src/api/routes/streak-routes.ts` with the three routes
+- Mount routes in `src/api/app.ts`
+- Write unit tests for streak calculation logic (pure helper function) in `streak-controller.test.ts`
+- Verify: `pnpm run test`, `pnpm run lint`, `pnpm run build`
